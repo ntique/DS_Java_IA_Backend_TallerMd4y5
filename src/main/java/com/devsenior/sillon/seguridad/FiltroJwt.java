@@ -34,7 +34,8 @@ public class FiltroJwt extends OncePerRequestFilter {
             try {
                 Claims claims = jwt.leer(token);
                 Long usuarioId = Long.valueOf(claims.getSubject());
-                Long salonId = claims.get("salonId", Long.class);
+                Object rawSalonId = claims.get("salonId");
+                Long salonId = (rawSalonId instanceof Number n) ? n.longValue() : null;
                 String email = claims.get("email", String.class);
                 String rolTexto = claims.get("rol", String.class);
                 Rol rol = rolTexto != null ? Rol.valueOf(rolTexto) : Rol.DUENO;
@@ -46,7 +47,8 @@ public class FiltroJwt extends OncePerRequestFilter {
                                 null,
                                 List.of(new SimpleGrantedAuthority("ROLE_" + rol.name())));
                 SecurityContextHolder.getContext().setAuthentication(auth);
-            } catch (Exception ignored) {
+            } catch (Exception ex) {
+                System.err.println("Error JWT: " + ex.getClass().getName() + " - " + ex.getMessage());
                 SecurityContextHolder.clearContext();
             }
         }

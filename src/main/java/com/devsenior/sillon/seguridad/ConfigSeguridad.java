@@ -20,8 +20,10 @@ public class ConfigSeguridad {
     }
 
     @Bean
-    public SecurityFilterChain cadena(HttpSecurity http, JwtServicio jwt, RespuestaErrorSeguridad errores)
-            throws Exception {
+    public SecurityFilterChain cadena(
+            HttpSecurity http,
+            FiltroJwt filtroJwt,
+            RespuestaErrorSeguridad errores) throws Exception {
         http.csrf(c -> c.disable())
             .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(a -> a
@@ -42,7 +44,7 @@ public class ConfigSeguridad {
                         errores.escribir(res, HttpStatus.UNAUTHORIZED, "Token ausente o inválido"))
                 .accessDeniedHandler((req, res, ex) ->
                         errores.escribir(res, HttpStatus.FORBIDDEN, "No tienes permiso para esta acción")))
-            .addFilterBefore(new FiltroJwt(jwt), UsernamePasswordAuthenticationFilter.class);
+            .addFilterBefore(filtroJwt, UsernamePasswordAuthenticationFilter.class);
         return http.build();
     }
 }

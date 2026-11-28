@@ -36,7 +36,7 @@ public class AuthServicio {
 
     @Transactional
     public AuthRespuesta registrar(RegistroSolicitud s) {
-        String email = s.getEmail().trim().toLowerCase();
+        String email = s.getEmail() == null ? "" : s.getEmail().trim().toLowerCase();
         if (usuarios.existsByEmail(email)) {
             throw ApiException.conflicto("Ya existe un usuario con ese correo");
         }
@@ -62,7 +62,8 @@ public class AuthServicio {
 
     @Transactional(readOnly = true)
     public AuthRespuesta login(LoginSolicitud s) {
-        Usuario u = usuarios.findByEmail(s.getEmail().trim().toLowerCase())
+        String email = s.getEmail() == null ? "" : s.getEmail().trim().toLowerCase();
+        Usuario u = usuarios.findByEmail(email)
                 .filter(Usuario::isActivo)
                 .filter(x -> encoder.matches(s.getPassword(), x.getPassword()))
                 .orElseThrow(() -> ApiException.noAutenticado("Credenciales inválidas"));
